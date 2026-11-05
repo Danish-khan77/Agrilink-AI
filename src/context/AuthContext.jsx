@@ -1,18 +1,18 @@
 import { createContext, useContext, useState, useEffect, useCallback } from 'react';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1';
-
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
+  const apiUrl = (path) => `/api${path}`;
+
   const checkAuth = useCallback(async () => {
     const token = localStorage.getItem('token');
     if (token) {
       try {
-        const response = await fetch(`${API_BASE_URL}/auth/me`, {
+        const response = await fetch(apiUrl('/auth/me'), {
           headers: { Authorization: `Bearer ${token}` }
         });
         if (response.ok) {
@@ -36,7 +36,7 @@ export function AuthProvider({ children }) {
 
   const login = async (email, password) => {
     try {
-      const response = await fetch(`${API_BASE_URL}/auth/login`, {
+      const response = await fetch(apiUrl('/auth/login'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password })
@@ -59,7 +59,7 @@ export function AuthProvider({ children }) {
 
   const signup = async (userData) => {
     try {
-      const response = await fetch(`${API_BASE_URL}/auth/signup`, {
+      const response = await fetch(apiUrl('/auth/signup'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(userData)
@@ -81,13 +81,32 @@ export function AuthProvider({ children }) {
   };
 
   const register = async (userData) => {
-    return signup(userData);
+    try {
+      const response = await fetch(apiUrl('/auth/register'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(userData)
+      });
+      if (response.ok) {
+        const data = await response.json();
+        localStorage.setItem('token', data.token);
+        // Map full_name to name for frontend compatibility
+        const userData = { ...data.user, name: data.user.full_name };
+        setUser(userData);
+        return { success: true, user: userData };
+      } else {
+        const error = await response.json();
+        return { success: false, error: error.detail || 'Registration failed' };
+      }
+    } catch (error) {
+      return { success: false, error: 'Registration failed' };
+    }
   };
 
   const updateUser = async (userData) => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch(`${API_BASE_URL}/users/profile`, {
+      const response = await fetch(apiUrl('/users/profile'), {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',

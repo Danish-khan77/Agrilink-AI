@@ -22,7 +22,16 @@ export default function Cart() {
   const fetchCart = async () => {
     try {
       const response = await cartApi.get();
-      setCartItems(response.data.items || []);
+      // Transform backend response to frontend format
+      const transformedItems = (response.data || []).map(item => ({
+        ...item,
+        product: {
+          ...item.product,
+          image: item.product.images?.[0],
+          farmerName: item.product.farmer?.user?.full_name || 'Local Farmer'
+        }
+      }));
+      setCartItems(transformedItems);
     } catch (error) {
       toast.error('Failed to load cart');
     } finally {

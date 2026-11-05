@@ -5,10 +5,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 from typing import List
-from decimal import Decimal
 
 from app.db.session import get_db
-from app.models import Order, OrderItem, CartItem, Product, User, Address, OrderStatus
+from app.models import Order, OrderItem, CartItem, Product, User, Address
 from app.schemas import OrderCreate, OrderUpdate, OrderResponse, OrderItemCreate
 from app.api.deps import get_current_user, require_admin
 
@@ -72,7 +71,7 @@ async def create_order(
 
     # Calculate totals
     subtotal = sum(item.unit_price * item.quantity for item in order_items)
-    delivery_fee = Decimal("0") if subtotal >= 500 else Decimal("50")
+    delivery_fee = 0.0 if subtotal >= 500 else 50.0
     total = subtotal + delivery_fee
 
     # Get shipping address
@@ -103,7 +102,7 @@ async def create_order(
         billing_address=order_data.billing_address,
         payment_method=order_data.payment_method,
         notes=order_data.notes,
-        status=OrderStatus.PENDING,
+        status="pending",
         payment_status="pending"
     )
     db.add(order)
@@ -176,7 +175,7 @@ async def update_order(
     for field, value in update_data.items():
         setattr(order, field, value)
 
-    if order_update.status == OrderStatus.DELIVERED and not order.delivered_at:
+    if order_update.status == "delivered" and not order.delivered_at:
         order.delivered_at = datetime.utcnow()
 
     await db.commit()
@@ -199,7 +198,7 @@ async def cancel_order(
     if not order:
         raise HTTPException(status_code=404, detail="Order not found")
 
-    if order.status not in [OrderStatus.PENDING, OrderStatus.CONFIRMED]:
+    if order.status not in ["pending", "confirmed"]:
         raise HTTPException(status_code=400, detail="Cannot cancel order at this stage")
 
     # Restore stock
@@ -209,5 +208,5 @@ async def cancel_order(
         if product:
             product.stock_quantity += item.quantity
 
-    order.status = OrderStatus.CANCELLED
+    order.status = "cancelled"
     await db.commit()

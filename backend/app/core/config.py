@@ -2,6 +2,11 @@ from pydantic_settings import BaseSettings
 from typing import Optional
 import secrets
 from pydantic import field_validator
+from pathlib import Path
+
+
+# Get the backend directory path
+BACKEND_DIR = Path(__file__).parent.parent.parent
 
 
 class Settings(BaseSettings):
@@ -9,8 +14,8 @@ class Settings(BaseSettings):
     VERSION: str = "1.0.0"
     API_V1_STR: str = "/api/v1"
 
-    # Database
-    DATABASE_URL: str = "postgresql+asyncpg://postgres:postgres@localhost:5432/agrilink_ai"
+    # Database - Use SQLite for development, PostgreSQL for production
+    DATABASE_URL: str = f"sqlite+aiosqlite:///{BACKEND_DIR}/agrilink.db"
     
     # Security
     SECRET_KEY: str = secrets.token_urlsafe(32)
@@ -40,6 +45,7 @@ class Settings(BaseSettings):
     class Config:
         env_file = ".env"
         case_sensitive = True
+        extra = "ignore"
 
 
 settings = Settings()

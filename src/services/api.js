@@ -1,9 +1,8 @@
 import axios from 'axios';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1';
-
+// Use relative URL to leverage Vite proxy
 const api = axios.create({
-  baseURL: API_BASE_URL,
+  baseURL: '/api',
   headers: {
     'Content-Type': 'application/json',
   },
@@ -42,7 +41,7 @@ export const productsApi = {
 
 export const cartApi = {
   get: () => api.get('/cart'),
-  add: (productId, quantity) => api.post('/cart', { productId, quantity }),
+  add: (productId, quantity) => api.post('/cart', { product_id: productId, quantity }),
   update: (productId, quantity) => api.put(`/cart/${productId}`, { quantity }),
   remove: (productId) => api.delete(`/cart/${productId}`),
   clear: () => api.delete('/cart'),

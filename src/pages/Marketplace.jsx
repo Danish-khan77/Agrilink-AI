@@ -46,7 +46,16 @@ export default function Marketplace() {
       try {
         const params = { category, search, sort, organic: organicOnly };
         const response = await productsApi.getAll(params);
-        setProducts(response.data.products || []);
+        // Transform backend response to frontend format
+        const transformedProducts = (response.data || []).map(product => ({
+          ...product,
+          image: product.images?.[0],
+          category: product.category?.name || product.category,
+          isOrganic: product.is_organic,
+          originalPrice: product.original_price,
+          discount: product.original_price && product.price ? Math.round((1 - product.price / product.original_price) * 100) : 0
+        }));
+        setProducts(transformedProducts);
       } catch (error) {
         toast.error('Failed to load products');
         setProducts([]);

@@ -10,6 +10,13 @@ export default function ProductCard({ product, onAddToCart }) {
   const { isAuthenticated } = useAuth();
   const [adding, setAdding] = useState(false);
 
+  // Handle backend field mapping
+  const productImage = product.images?.[0] || `https://picsum.photos/seed/${product.id}/400/300`;
+  const productCategory = product.category?.name || product.category || 'Unknown';
+  const isOrganic = product.is_organic || product.isOrganic || false;
+  const originalPrice = product.original_price || product.originalPrice;
+  const discount = product.discount || (originalPrice && product.price ? Math.round((1 - product.price / originalPrice) * 100) : 0);
+
   const handleAddToCart = async () => {
     if (!isAuthenticated) {
       toast.error('Please login to add items to cart');
@@ -43,21 +50,21 @@ export default function ProductCard({ product, onAddToCart }) {
         transition={{ duration: 0.5 }}
       >
         <img
-          src={product.image || `https://picsum.photos/seed/${product.id}/400/300`}
+          src={productImage}
           alt={product.name}
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
         />
         <div className="absolute top-3 left-3 flex flex-col gap-1.5">
-          <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${categoryColors[product.category] || 'bg-earth-100 text-earth-700'}`}>
-            {product.category}
+          <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${categoryColors[productCategory.toLowerCase()] || 'bg-earth-100 text-earth-700'}`}>
+            {productCategory}
           </span>
-          {product.isOrganic && (
+          {isOrganic && (
             <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">Organic</span>
           )}
         </div>
-        {product.discount && (
+        {discount && (
           <div className="absolute top-3 right-3 bg-accent-500 text-white px-2.5 py-1 rounded-full text-xs font-bold">
-            -{product.discount}%
+            -{discount}%
           </div>
         )}
       </motion.div>
@@ -74,8 +81,8 @@ export default function ProductCard({ product, onAddToCart }) {
             <span className="font-display text-xl font-bold text-primary-600">
               ₹{product.price.toFixed(2)}
             </span>
-            {product.originalPrice && (
-              <span className="ml-2 text-sm text-earth-400 line-through">₹{product.originalPrice.toFixed(2)}</span>
+            {originalPrice && (
+              <span className="ml-2 text-sm text-earth-400 line-through">₹{originalPrice.toFixed(2)}</span>
             )}
           </div>
           <span className="text-sm text-earth-500">/ {product.unit}</span>

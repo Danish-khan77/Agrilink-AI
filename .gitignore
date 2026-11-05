@@ -56,3 +56,31 @@ htmlcov/
 Thumbs.db
 ehthumbs.db
 Desktop.ini
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Python temporary files
+__pycache__/
+.ipynb_checkpoints/
+.virtual_documents/
+
+# Large datasets
+*.csv
+data_parquet/
+processed_parquet/
+
+# Node and Python environments
+node_modules/
+venv/
+
+
+# Temporary debugging scripts
+backend/check_index.py
+backend/check_schema.py
+backend/fix_index2.py
+backend/fix_unique.py
+simple_backend.py
+untitled.ipynb
+

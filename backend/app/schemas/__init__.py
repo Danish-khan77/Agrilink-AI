@@ -14,7 +14,7 @@ class UserBase(BaseModel):
 
 class UserCreate(UserBase):
     password: str = Field(..., min_length=8)
-    role: UserRole = UserRole.BUYER
+    role: str = Field(default=UserRole.BUYER.value)
 
     @validator('password')
     def validate_password(cls, v):
@@ -44,7 +44,7 @@ class UserUpdate(BaseModel):
 
 class UserResponse(UserBase):
     id: int
-    role: UserRole
+    role: str
     is_active: bool
     is_verified: bool
     avatar_url: Optional[str]
@@ -67,7 +67,7 @@ class Token(BaseModel):
 class FarmerProfileBase(BaseModel):
     farm_name: str = Field(..., min_length=2, max_length=255)
     farm_address: str = Field(..., min_length=10)
-    farm_size_acres: Decimal = Field(..., gt=0)
+    farm_size_acres: float = Field(..., gt=0)
     crops: List[str] = []
     certifications: List[str] = []
 
@@ -170,8 +170,8 @@ class ProductBase(BaseModel):
     slug: str = Field(..., min_length=2, max_length=255)
     description: Optional[str] = None
     short_description: Optional[str] = Field(None, max_length=500)
-    price: Decimal = Field(..., gt=0)
-    original_price: Optional[Decimal] = None
+    price: float = Field(..., gt=0)
+    original_price: Optional[float] = None
     unit: str = Field(..., min_length=1, max_length=50)
     stock_quantity: int = Field(0, ge=0)
     min_order_quantity: int = Field(1, ge=1)
@@ -191,7 +191,7 @@ class ProductUpdate(ProductBase):
     category_id: Optional[int] = None
     name: Optional[str] = None
     slug: Optional[str] = None
-    price: Optional[Decimal] = None
+    price: Optional[float] = None
     is_active: Optional[bool] = None
 
 
@@ -237,7 +237,7 @@ class CartItemResponse(CartItemBase):
 class OrderItemBase(BaseModel):
     product_id: int
     quantity: int = Field(1, ge=1)
-    unit_price: Decimal = Field(..., gt=0)
+    unit_price: float = Field(..., gt=0)
     product_name: str
     product_unit: str
     farmer_name: Optional[str] = None
@@ -250,7 +250,7 @@ class OrderItemCreate(OrderItemBase):
 class OrderItemResponse(OrderItemBase):
     id: int
     order_id: int
-    total_price: Decimal
+    total_price: float
     created_at: datetime
 
     class Config:
@@ -269,7 +269,7 @@ class OrderCreate(OrderBase):
 
 
 class OrderUpdate(BaseModel):
-    status: Optional[OrderStatus] = None
+    status: Optional[str] = None
     payment_status: Optional[str] = None
     payment_id: Optional[str] = None
     notes: Optional[str] = None
@@ -279,11 +279,11 @@ class OrderResponse(OrderBase):
     id: int
     user_id: int
     order_number: str
-    status: OrderStatus
-    subtotal: Decimal
-    delivery_fee: Decimal
-    discount: Decimal
-    total: Decimal
+    status: str
+    subtotal: float
+    delivery_fee: float
+    discount: float
+    total: float
     payment_method: Optional[str]
     payment_status: str
     payment_id: Optional[str]
@@ -303,3 +303,41 @@ class PaginatedResponse(BaseModel):
     page: int
     size: int
     pages: int
+
+
+# Demand Forecasting schemas
+class DemandForecastRequest(BaseModel):
+    commodity: str = Field(..., min_length=1, max_length=100)
+    market: str = Field(..., min_length=1, max_length=255)
+    district: str = Field(..., min_length=1, max_length=100)
+    state: str = Field(..., min_length=1, max_length=100)
+    variety: str = Field(..., min_length=1, max_length=100)
+    grade: str = Field(..., min_length=1, max_length=50)
+    forecast_date: str = Field(..., pattern=r'^\d{4}-\d{2}-\d{2}$')
+    horizons: List[int] = Field(default=[1, 7, 14, 30], description="Forecast horizons in days")
+
+
+class DemandForecastResponse(BaseModel):
+    model_config = {"protected_namespaces": ()}
+    
+    commodity: str
+    market: str
+    district: str
+    state: str
+    variety: str
+    grade: str
+    forecast_date: str
+    predictions: dict
+    model_version: str = "1.0.0"
+
+
+class DemandForecastHistoryRequest(BaseModel):
+    commodity: str = Field(..., min_length=1, max_length=100)
+    market: str = Field(..., min_length=1, max_length=255)
+    days: int = Field(default=30, ge=1, le=365)
+
+
+class DemandForecastHistoryResponse(BaseModel):
+    commodity: str
+    market: str
+    history: List[dict]

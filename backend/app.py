@@ -264,7 +264,7 @@ def remove_from_cart(item_id):
 @jwt_required()
 def create_order():
     data = request.get_json()
-    current_user_id = get_jwt_ident
+    current_user_id = get_jwt_identity()
     
     import uuid
     order_number = f"AL{current_user_id}{int(__import__('time').time())}"

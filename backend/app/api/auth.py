@@ -7,7 +7,7 @@ from sqlalchemy.orm import selectinload
 from app.core.config import settings
 from app.core.security import verify_password, get_password_hash, create_access_token
 from app.db.session import get_db
-from app.models import User, UserRole, FarmerProfile
+from app.models import User, FarmerProfile
 from app.schemas import UserCreate, UserLogin, UserResponse, Token, FarmerProfileCreate, UserUpdate, FarmerRegistrationRequest
 from app.api.deps import get_current_user
 
@@ -38,7 +38,7 @@ async def signup(user_data: UserCreate, db: AsyncSession = Depends(get_db)):
     await db.refresh(user)
 
     access_token = create_access_token(
-        data={"sub": str(user.id), "email": user.email, "role": user.role.value}
+        data={"sub": str(user.id), "email": user.email, "role": user.role}
     )
 
     return {
@@ -68,7 +68,7 @@ async def login(credentials: UserLogin, db: AsyncSession = Depends(get_db)):
         )
 
     access_token = create_access_token(
-        data={"sub": str(user.id), "email": user.email, "role": user.role.value}
+        data={"sub": str(user.id), "email": user.email, "role": user.role}
     )
 
     return {
@@ -97,7 +97,7 @@ async def register_farmer(
         hashed_password=hashed_password,
         full_name=user_data.full_name,
         phone=user_data.phone,
-        role=UserRole.FARMER,
+        role="farmer",
     )
     db.add(user)
     await db.flush()
@@ -122,7 +122,7 @@ async def register_farmer(
     await db.refresh(farmer_profile)
 
     access_token = create_access_token(
-        data={"sub": str(user.id), "email": user.email, "role": user.role.value}
+        data={"sub": str(user.id), "email": user.email, "role": user.role}
     )
 
     return {
@@ -133,6 +133,21 @@ async def register_farmer(
 
 @router.get("/me", response_model=UserResponse)
 async def get_me(current_user: User = Depends(get_current_user)):
+    return UserResponse.from_orm(current_user)
+
+
+@router.put("/me", response_model=UserResponse)
+async def update_me(
+    user_update: UserUpdate,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db)
+):
+    update_data = user_update.dict(exclude_unset=True)
+    for field, value in update_data.items():
+        setattr(current_user, field, value)
+
+    await db.commit()
+    await db.refresh(current_user)
     return UserResponse.from_orm(current_user)
 
 
