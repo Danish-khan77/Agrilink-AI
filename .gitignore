@@ -84,3 +84,6 @@ backend/fix_unique.py
 simple_backend.py
 untitled.ipynb
 
+
+# Unused demo file
+streamlit_demo.py
