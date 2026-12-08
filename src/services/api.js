@@ -64,3 +64,9 @@ export const usersApi = {
   getFarmerProfile: () => api.get('/users/farmer/profile'),
   updateFarmerProfile: (data) => api.put('/users/farmer/profile', data),
 };
+
+export const adminApi = {
+  getStats: () => api.get('/admin/stats'),
+  getUsers: (params) => api.get('/admin/users', { params }),
+  getOrders: (params) => api.get('/admin/orders', { params }),
+};

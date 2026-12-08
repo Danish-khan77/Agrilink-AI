@@ -14,8 +14,12 @@ import About from './pages/About';
 import PrivacyPolicy from './pages/PrivacyPolicy';
 import TermsOfService from './pages/TermsOfService';
 import CookiePolicy from './pages/CookiePolicy';
+import Contact from './pages/Contact';
+import HelpCenter from './pages/HelpCenter';
+import FAQs from './pages/FAQs';
 import BuyerOrders from './pages/buyer/Orders';
 import FarmerDashboard from './pages/farmer/Dashboard';
+import AdminDashboard from './pages/admin/Dashboard';
 import FarmerProducts from './pages/farmer/Products';
 import FarmerOrders from './pages/farmer/Orders';
 import FarmLocation from './pages/farmer/FarmLocation';
@@ -40,6 +44,9 @@ function App() {
               <Route path="/marketplace" element={<Marketplace />} />
               <Route path="/how-it-works" element={<HowItWorks />} />
               <Route path="/about" element={<About />} />
+              <Route path="/contact" element={<Contact />} />
+              <Route path="/help" element={<HelpCenter />} />
+              <Route path="/faqs" element={<FAQs />} />
               <Route path="/privacy" element={<PrivacyPolicy />} />
               <Route path="/terms" element={<TermsOfService />} />
               <Route path="/cookies" element={<CookiePolicy />} />
@@ -52,6 +59,7 @@ function App() {
               <Route path="/farmer/products/new" element={<RoleRoute role="farmer"><FarmerProducts /></RoleRoute>} />
               <Route path="/farmer/products/edit/:id" element={<RoleRoute role="farmer"><FarmerProducts /></RoleRoute>} />
               <Route path="/farmer/farm-location" element={<RoleRoute role="farmer"><FarmLocation /></RoleRoute>} />
+              <Route path="/admin/dashboard" element={<RoleRoute role="admin"><AdminDashboard /></RoleRoute>} />
               <Route path="/logistics/dashboard" element={<RoleRoute role="logistics"><LogisticsDashboard /></RoleRoute>} />
               <Route path="/logistics/assigned" element={<RoleRoute role="logistics"><LogisticsDashboard /></RoleRoute>} />
             </Routes>
