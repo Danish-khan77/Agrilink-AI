@@ -12,6 +12,10 @@ A modern, full-stack agricultural marketplace connecting farmers directly with c
 - 👤 **User Profile** with order history and addresses
 - 📱 **Fully Responsive** design
 - ♿ **Accessible** components
+- 📞 **Contact Us** page with inquiry form
+- ❓ **FAQs** page with accordion categories
+- 📚 **Help Center** with searchable knowledge base
+- 👑 **Admin Dashboard** with sales/purchased analytics
 
 ### Backend (FastAPI + PostgreSQL)
 - 🚀 **FastAPI** with async SQLAlchemy 2.0
@@ -22,6 +26,7 @@ A modern, full-stack agricultural marketplace connecting farmers directly with c
 - 📍 **Address Management**
 - 🔍 **Search & Filter** products
 - 📊 **Database Migrations** with Alembic
+- 📈 **Admin Analytics** - total sold, total purchased, orders by status
 
 ## Tech Stack
 
@@ -38,30 +43,63 @@ A modern, full-stack agricultural marketplace connecting farmers directly with c
 agrilink-ai/
 ├── backend/
 │   ├── app/
-│   │   ├── api/           # API routes (auth, products, cart, orders, users)
-│   │   ├── core/          # Config, security
-│   │   ├── db/            # Database session
-│   │   ├── models/        # SQLAlchemy models
-│   │   ├── schemas/       # Pydantic schemas
-│   │   └── main.py        # FastAPI app
+│   │   ├── api/
+│   │   │   ├── auth.py          # Authentication routes
+│   │   │   ├── products.py      # Product routes
+│   │   │   ├── cart.py          # Cart routes
+│   │   │   ├── orders.py        # Order routes
+│   │   │   ├── users.py         # User routes
+│   │   │   └── admin.py         # Admin analytics routes
+│   │   ├── core/                # Config, security
+│   │   ├── db/                  # Database session
+│   │   ├── models/              # SQLAlchemy models
+│   │   ├── schemas/             # Pydantic schemas
+│   │   └── main.py              # FastAPI app
 │   ├── requirements.txt
 │   ├── Dockerfile
 │   └── init_db.py
 ├── src/
-│   ├── components/        # React components
-│   │   ├── ui/           # Reusable UI components
-│   │   ├── Hero.jsx
-│   │   ├── Navbar.jsx
-│   │   ├── Footer.jsx
+│   ├── components/              # React components
+│   │   ├── ui/                  # Reusable UI components
+│   │   ├── Navbar.jsx           # Navigation with admin link
+│   │   ├── Footer.jsx           # Footer with contact links
+│   │   ├── ProtectedRoute.jsx   # Role-based route protection
 │   │   └── ...
-│   ├── pages/            # Page components
-│   ├── context/          # React Context (Auth)
-│   ├── services/         # API services
-│   ├── hooks/            # Custom hooks
-│   ├── App.jsx
+│   ├── pages/                   # Page components
+│   │   ├── Home.jsx
+│   │   ├── Marketplace.jsx
+│   │   ├── Login.jsx
+│   │   ├── Signup.jsx
+│   │   ├── Registration.jsx
+│   │   ├── Contact.jsx          # Contact Us page
+│   │   ├── FAQs.jsx             # FAQs page
+│   │   ├── HelpCenter.jsx       # Help Center page
+│   │   ├── About.jsx
+│   │   ├── PrivacyPolicy.jsx
+│   │   ├── TermsOfService.jsx
+│   │   ├── CookiePolicy.jsx
+│   │   ├── Cart.jsx
+│   │   ├── Profile.jsx
+│   │   ├── admin/
+│   │   │   └── Dashboard.jsx    # Admin dashboard
+│   │   ├── buyer/Orders.jsx
+│   │   ├── farmer/Dashboard.jsx
+│   │   ├── farmer/Products.jsx
+│   │   ├── farmer/Orders.jsx
+│   │   ├── farmer/FarmLocation.jsx
+│   │   └── logistics/Dashboard.jsx
+│   ├── context/                 # React Context (Auth)
+│   ├── services/                # API services
+│   │   └── api.js               # Axios instances + adminApi
+│   ├── hooks/                   # Custom hooks
+│   ├── App.jsx                  # Routing configuration
 │   └── main.jsx
 ├── docker-compose.yml
-└── README.md
+├── docker-compose.prod.yml
+├── Dockerfile.frontend
+├── Dockerfile.frontend.prod
+├── README.md
+└── package.json
 ```
 
 ## Quick Start
@@ -177,18 +215,19 @@ VITE_API_URL=http://localhost:8000/api/v1
 
 ---
 
-## Installing Dependencies
+## Admin Setup
 
-### Frontend
-```bash
-npm install
+There is **no default admin account**. To create one:
+
+1. Sign up a normal account via `/signup`
+2. Update the role to `admin` directly in PostgreSQL/Supabase:
+
+```sql
+UPDATE users SET role = 'admin' WHERE email = 'your-email@example.com';
 ```
 
-### Backend
-```bash
-cd backend
-pip install -r requirements.txt
-```
+3. Log out and log back in — you'll be redirected to `/admin/dashboard`
+4. Ensure the backend is running on port 8000
 
 ---
 
@@ -245,16 +284,23 @@ pip install -r requirements.txt
 | PUT | `/api/v1/users/addresses/{id}` | Update address |
 | DELETE | `/api/v1/users/addresses/{id}` | Delete address |
 
+### Admin
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/v1/admin/stats` | Dashboard analytics (sold, purchased, orders, users) |
+| GET | `/api/v1/admin/users` | List all users |
+| GET | `/api/v1/admin/orders` | List all orders |
+
 ---
 
 ## User Roles
 
-| Role | Permissions |
-|------|-------------|
-| **Buyer** | Browse products, manage cart, place orders, manage addresses |
-| **Farmer** | All buyer permissions + create/manage products, view farmer dashboard |
-| **Logistics** | View assigned deliveries, update delivery status |
-| **Admin** | Full access to all resources |
+| Role | Permissions | Redirects To |
+|------|-------------|--------------|
+| **Buyer** | Browse products, manage cart, place orders, manage addresses | `/marketplace` |
+| **Farmer** | All buyer permissions + create/manage products, view farmer dashboard | `/farmer/dashboard` |
+| **Logistics** | View assigned deliveries, update delivery status | `/logistics/dashboard` |
+| **Admin** | Full access to all resources, analytics dashboard | `/admin/dashboard` |
 
 ---
 
