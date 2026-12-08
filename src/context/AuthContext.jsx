@@ -1,12 +1,14 @@
 import { createContext, useContext, useState, useEffect, useCallback } from 'react';
 
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1';
+
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  const apiUrl = (path) => `/api${path}`;
+  const apiUrl = (path) => `${API_BASE_URL}${path}`;
 
   const checkAuth = useCallback(async () => {
     const token = localStorage.getItem('token');
