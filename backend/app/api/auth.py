@@ -7,7 +7,7 @@ from sqlalchemy.orm import selectinload
 from app.core.config import settings
 from app.core.security import verify_password, get_password_hash, create_access_token
 from app.db.session import get_db
-from app.models import User, FarmerProfile
+from app.models import User, UserRole, FarmerProfile
 from app.schemas import UserCreate, UserLogin, UserResponse, Token, FarmerProfileCreate, UserUpdate, FarmerRegistrationRequest
 from app.api.deps import get_current_user
 
