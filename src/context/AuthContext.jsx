@@ -82,45 +82,44 @@ export function AuthProvider({ children }) {
 
   const register = async (userData) => {
     try {
-      const response = await fetch(`${API_BASE_URL}/auth/register`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(userData),
-        });
+      const response = await fetch(apiUrl('/auth/register'), {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(userData),
+      });
 
-        const data = await response.json();
+      const data = await response.json();
 
-        if (!response.ok) {
-            return {
-                success: false,
-                error: data.detail || 'Registration failed',
-            };
-        }
-
-        localStorage.setItem('token', data.token);
-
-        const userData = {
-            ...data.user,
-            name: data.user.full_name,
-        };
-
-        setUser(userData);
-
+      if (!response.ok) {
         return {
-            success: true,
-            user: userData,
+          success: false,
+          error: data.detail || 'Registration failed',
         };
+      }
+
+      localStorage.setItem('token', data.token);
+
+      const userData = {
+        ...data.user,
+        name: data.user.full_name,
+      };
+
+      setUser(userData);
+
+      return {
+        success: true,
+        user: userData,
+      };
 
     } catch (error) {
-        console.error('Farmer registration error:', error);
+      console.error('Farmer registration error:', error);
 
-        return {
-            success: false,
-            error: 'Unable to connect to the server',
-        };
-    }
+      return {
+        success: false,
+        error: 'Unable to connect to the server',
+      };
     }
   };
 
