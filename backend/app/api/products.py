@@ -3,7 +3,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func, or_, and_
 from sqlalchemy.orm import selectinload
 from typing import List, Optional
-from decimal import Decimal
 
 from app.db.session import get_db
 from app.models import Product, Category, FarmerProfile, User
@@ -197,11 +196,33 @@ async def create_product(
     if not farmer:
         raise HTTPException(status_code=400, detail="Farmer profile not found")
 
+    # Verify category exists
+    result = await db.execute(select(Category).where(Category.id == product.category_id))
+    category = result.scalar_one_or_none()
+    if not category:
+        raise HTTPException(status_code=400, detail="Category not found")
+
+    # Verify slug uniqueness
+    result = await db.execute(select(Product).where(Product.slug == product.slug))
+    existing = result.scalar_one_or_none()
+    if existing:
+        raise HTTPException(status_code=400, detail="Product with this slug already exists")
+
     db_product = Product(**product.dict(), farmer_id=farmer.id)
     db.add(db_product)
     await db.commit()
     await db.refresh(db_product)
-    return db_product
+
+    # Reload with relationships to avoid lazy loading issues in response
+    result = await db.execute(
+        select(Product)
+        .options(
+            selectinload(Product.category),
+            selectinload(Product.farmer).selectinload(FarmerProfile.user)
+        )
+        .where(Product.id == db_product.id)
+    )
+    return result.scalar_one()
 
 
 @router.put("/{product_id}", response_model=ProductResponse)

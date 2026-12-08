@@ -5,7 +5,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app.core.config import settings
 from app.db.session import init_db
-from app.api import auth, products, cart, orders, users, admin
+from app.api import auth, products, cart, orders, users, admin, forecast
 
 
 @asynccontextmanager
@@ -40,6 +40,7 @@ app.include_router(cart.router, prefix=f"{settings.API_V1_STR}/cart", tags=["car
 app.include_router(orders.router, prefix=f"{settings.API_V1_STR}/orders", tags=["orders"])
 app.include_router(users.router, prefix=f"{settings.API_V1_STR}/users", tags=["users"])
 app.include_router(admin.router, prefix=f"{settings.API_V1_STR}/admin", tags=["admin"])
+app.include_router(forecast.router, prefix=f"{settings.API_V1_STR}/forecast", tags=["forecast"])
 
 
 @app.get("/")

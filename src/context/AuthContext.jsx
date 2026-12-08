@@ -1,18 +1,18 @@
 import { createContext, useContext, useState, useEffect, useCallback } from 'react';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1';
-
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
+  const apiUrl = (path) => `/api${path}`;
+
   const checkAuth = useCallback(async () => {
     const token = localStorage.getItem('token');
     if (token) {
       try {
-        const response = await fetch(`${API_BASE_URL}/auth/me`, {
+        const response = await fetch(apiUrl('/auth/me'), {
           headers: { Authorization: `Bearer ${token}` }
         });
         if (response.ok) {
@@ -36,7 +36,7 @@ export function AuthProvider({ children }) {
 
   const login = async (email, password) => {
     try {
-      const response = await fetch(`${API_BASE_URL}/auth/login`, {
+      const response = await fetch(apiUrl('/auth/login'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password })
@@ -59,7 +59,7 @@ export function AuthProvider({ children }) {
 
   const signup = async (userData) => {
     try {
-      const response = await fetch(`${API_BASE_URL}/auth/signup`, {
+      const response = await fetch(apiUrl('/auth/signup'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(userData)
@@ -82,7 +82,7 @@ export function AuthProvider({ children }) {
 
   const register = async (userData) => {
     try {
-        const response = await fetch(`${API_BASE_URL}/auth/register`, {
+      const response = await fetch(`${API_BASE_URL}/auth/register`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -121,12 +121,13 @@ export function AuthProvider({ children }) {
             error: 'Unable to connect to the server',
         };
     }
+    }
   };
 
   const updateUser = async (userData) => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch(`${API_BASE_URL}/users/profile`, {
+      const response = await fetch(apiUrl('/users/profile'), {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
