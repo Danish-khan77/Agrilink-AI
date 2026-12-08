@@ -29,7 +29,7 @@ async def signup(user_data: UserCreate, db: AsyncSession = Depends(get_db)):
         hashed_password=hashed_password,
         full_name=user_data.full_name,
         phone=user_data.phone,
-        role=UserRole(user_data.role),
+        role=UserRole(user_data.role).value,
     )
     db.add(user)
     await db.flush()
