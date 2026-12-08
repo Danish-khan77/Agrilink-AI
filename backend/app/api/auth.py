@@ -1,7 +1,7 @@
 from datetime import timedelta
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
+from sqlalchemy import select, cast
 from sqlalchemy.orm import selectinload
 
 from app.core.config import settings
@@ -29,7 +29,7 @@ async def signup(user_data: UserCreate, db: AsyncSession = Depends(get_db)):
         hashed_password=hashed_password,
         full_name=user_data.full_name,
         phone=user_data.phone,
-        role=UserRole(user_data.role).value,
+        role=cast(UserRole(user_data.role).value, UserRole),
     )
     db.add(user)
     await db.flush()
