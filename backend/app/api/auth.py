@@ -7,7 +7,7 @@ from sqlalchemy.orm import selectinload
 from app.core.config import settings
 from app.core.security import verify_password, get_password_hash, create_access_token
 from app.db.session import get_db
-from app.models import User, FarmerProfile
+from app.models import User, UserRole, FarmerProfile
 from app.schemas import UserCreate, UserLogin, UserResponse, Token, FarmerProfileCreate, UserUpdate, FarmerRegistrationRequest
 from app.api.deps import get_current_user
 
@@ -29,7 +29,7 @@ async def signup(user_data: UserCreate, db: AsyncSession = Depends(get_db)):
         hashed_password=hashed_password,
         full_name=user_data.full_name,
         phone=user_data.phone,
-        role=user_data.role,
+        role=UserRole(user_data.role),
     )
     db.add(user)
     await db.flush()
@@ -97,7 +97,7 @@ async def register_farmer(
         hashed_password=hashed_password,
         full_name=user_data.full_name,
         phone=user_data.phone,
-        role="farmer",
+        role=UserRole.FARMER,
     )
     db.add(user)
     await db.flush()

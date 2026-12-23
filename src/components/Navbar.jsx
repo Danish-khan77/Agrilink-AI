@@ -67,6 +67,12 @@ export default function Navbar() {
           { label: 'Earnings', href: '/logistics/earnings', icon: '💰' },
           { label: 'Route Planner', href: '/logistics/routes', icon: '🗺️' },
         ];
+      case 'admin':
+        return [
+          { label: 'Dashboard', href: '/admin/dashboard', icon: '👑' },
+          { label: 'All Users', href: '/admin/users', icon: '👥' },
+          { label: 'All Orders', href: '/admin/orders', icon: '📦' },
+        ];
       default:
         return [{ label: 'Marketplace', href: '/marketplace', icon: '🛒' }];
     }
@@ -126,6 +132,20 @@ export default function Navbar() {
               <span className="text-lg">❓</span>
               <span className="hidden sm:inline">How It Works</span>
             </Link>
+
+            {user && user.role === 'admin' && (
+              <>
+                <div className="hidden sm:block w-px h-6 mx-2 bg-border-200" />
+
+                <Link
+                  to="/admin/dashboard"
+                  className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium transition-colors rounded-lg text-text-600 hover:text-primary-600 hover:bg-primary-50"
+                >
+                  <span className="text-lg">👑</span>
+                  <span className="hidden sm:inline">Admin</span>
+                </Link>
+              </>
+            )}
           </div>
 
           {/* Right Side Actions */}

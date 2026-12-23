@@ -55,7 +55,8 @@ export default function Signup() {
         toast.success('Account created successfully!');
         // Redirect based on role
         const role = result.user?.role;
-        if (role === 'farmer') navigate('/farmer/dashboard');
+        if (role === 'admin') navigate('/admin/dashboard');
+        else if (role === 'farmer') navigate('/farmer/dashboard');
         else if (role === 'logistics') navigate('/logistics/dashboard');
         else navigate('/marketplace');
       } else {

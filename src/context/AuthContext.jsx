@@ -1,12 +1,14 @@
 import { createContext, useContext, useState, useEffect, useCallback } from 'react';
 
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1';
+
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  const apiUrl = (path) => `/api${path}`;
+  const apiUrl = (path) => `${API_BASE_URL}${path}`;
 
   const checkAuth = useCallback(async () => {
     const token = localStorage.getItem('token');
@@ -84,22 +86,42 @@ export function AuthProvider({ children }) {
     try {
       const response = await fetch(apiUrl('/auth/register'), {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(userData)
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(userData),
       });
-      if (response.ok) {
-        const data = await response.json();
-        localStorage.setItem('token', data.token);
-        // Map full_name to name for frontend compatibility
-        const userData = { ...data.user, name: data.user.full_name };
-        setUser(userData);
-        return { success: true, user: userData };
-      } else {
-        const error = await response.json();
-        return { success: false, error: error.detail || 'Registration failed' };
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        return {
+          success: false,
+          error: data.detail || 'Registration failed',
+        };
       }
+
+      localStorage.setItem('token', data.token);
+
+      const userData = {
+        ...data.user,
+        name: data.user.full_name,
+      };
+
+      setUser(userData);
+
+      return {
+        success: true,
+        user: userData,
+      };
+
     } catch (error) {
-      return { success: false, error: 'Registration failed' };
+      console.error('Farmer registration error:', error);
+
+      return {
+        success: false,
+        error: 'Unable to connect to the server',
+      };
     }
   };
 
